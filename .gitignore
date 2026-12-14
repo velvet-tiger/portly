@@ -32,6 +32,11 @@ go.work.sum
 /.claude/
 /.cursor/
 /.mcp.json
+/.worktreeinclude
 /AGENTS.md
+/CLAUDE.local.md
 /CLAUDE.md
 # END Automatic-managed
+/.codex
+/opencode.json
+/.automatic.json
