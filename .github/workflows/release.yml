@@ -24,6 +24,9 @@ jobs:
           # GoReleaser builds the changelog from commit history and derives the
           # version from the tag, so a shallow clone is not enough.
           fetch-depth: 0
+          # GoReleaser publishes through the GitHub API with tokens and never
+          # runs git push, so the checkout does not need to keep credentials.
+          persist-credentials: false
 
       - name: Set up Go
         uses: actions/setup-go@v7
