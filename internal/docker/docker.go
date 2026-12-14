@@ -24,6 +24,13 @@ const fieldSeparator = "\x1f"
 // lookupTimeout bounds the CLI call. A hung Docker daemon must not hang portly.
 const lookupTimeout = 3 * time.Second
 
+// dockerExecutable is the only program this package runs. It is a constant so
+// no caller, flag or environment value can choose a different executable.
+// exec.LookPath resolves it through PATH and, since Go 1.19, refuses a match in
+// the current directory. Arguments go to exec as separate argv items with no
+// shell, so container data cannot be interpreted as commands.
+const dockerExecutable = "docker"
+
 // hostPortPattern matches the host port in one entry of docker's port mapping
 // column, such as "0.0.0.0:8000->8000/tcp" or "[::]:52349->5432/tcp".
 var hostPortPattern = regexp.MustCompile(`(?:^|\s)(?:[0-9.]+|\[[0-9a-fA-F:]*\]):(\d+)->`)
@@ -32,13 +39,11 @@ var hostPortPattern = regexp.MustCompile(`(?:^|\s)(?:[0-9.]+|\[[0-9a-fA-F:]*\]):
 //
 // The CLI is used rather than the Engine API socket because it already resolves
 // the active context, which may be Docker Desktop, Colima, or a remote host.
-type CommandIndex struct {
-	executable string
-}
+type CommandIndex struct{}
 
 // NewIndex returns a ContainerIndex backed by the docker CLI.
 func NewIndex() *CommandIndex {
-	return &CommandIndex{executable: "docker"}
+	return &CommandIndex{}
 }
 
 // ByHostPort returns running containers keyed by each host port they publish.
@@ -47,7 +52,7 @@ func NewIndex() *CommandIndex {
 // error. Neither is a failure of portly, and neither should stop a scan that is
 // otherwise complete.
 func (i *CommandIndex) ByHostPort(ctx context.Context) (map[uint32]scan.Container, error) {
-	binary, err := exec.LookPath(i.executable)
+	binary, err := exec.LookPath(dockerExecutable)
 	if err != nil {
 		return nil, nil
 	}
